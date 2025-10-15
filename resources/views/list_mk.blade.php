@@ -6,6 +6,7 @@
         max-width: 600px;
         margin: 2rem auto;
     }
+
     h1 {
         font-family: "Georgia", serif;
         color: #6b4f2c;
@@ -13,12 +14,14 @@
         margin-bottom: 1.5rem;
         font-size: 1.6rem;
     }
+
     .form-card {
         background: #fff;
         border-radius: 8px;
         padding: 1.5rem;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
+
     label {
         font-weight: 600;
         font-size: 0.9rem;
@@ -26,6 +29,7 @@
         margin-bottom: 0.4rem;
         display: block;
     }
+
     input, select {
         width: 100%;
         padding: 0.7rem;
@@ -35,10 +39,12 @@
         transition: border-color 0.2s;
         box-sizing: border-box;
     }
+
     input:focus, select:focus {
         border-color: #6b4f2c;
         outline: none;
     }
+
     .btn-submit {
         width: 100%;
         padding: 0.8rem;
@@ -49,17 +55,11 @@
         font-weight: 600;
         cursor: pointer;
     }
+
     .btn-submit:hover {
         background: #523a20;
     }
-    .error-message {
-        color: #d32f2f;
-        font-size: 0.85rem;
-        margin-top: -0.5rem;
-        margin-bottom: 1rem;
-    }
 
-    /* Tabel bergaya sama seperti list user */
     .matakuliah-table {
         width: 100%;
         background: #fff;
@@ -88,7 +88,6 @@
         background: #f3f0eb;
     }
 
-    /* Badge mirip list user */
     .badge {
         display: inline-block;
         padding: 0.35rem 0.7rem;
@@ -110,22 +109,34 @@
 
 <div class="container">
     <h1>Daftar Mata Kuliah</h1>
-    
+    <a href="{{ route('matakuliah.create') }}">Tambah Mata Kuliah Baru</a>
+    <br><br>
+
     <table class="matakuliah-table">
         <thead>
             <tr>
                 <th>ID</th>
                 <th>Nama Mata Kuliah</th>
                 <th>SKS</th>
+                <th>Aksi</th>
             </tr>
         </thead>
+
         <tbody>
             @foreach ($mks as $mk)
-            <tr>
-                <td><span class="badge badge-id">#{{ $mk->id }}</span></td>
-                <td>{{ $mk->nama_mk }}</td>
-                <td><span class="badge badge-sks">{{ $mk->sks }}</span></td>
-            </tr>
+                <tr>
+                    <td>{{ $mk->id }}</td>
+                    <td>{{ $mk->nama_mk }}</td>
+                    <td>{{ $mk->sks }}</td>
+                    <td>
+                        <a href="{{ route('matakuliah.edit', $mk->id) }}">Edit</a> |
+                        <form action="{{ route('matakuliah.destroy', $mk->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" onclick="return confirm('Yakin ingin menghapus?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
             @endforeach
         </tbody>
     </table>
