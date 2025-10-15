@@ -61,7 +61,7 @@
 </style>
 
 <div class="form-container">
-    <h1>Edit Pengguna</h1>
+    <h1>Edit User</h1>
 
     <div class="form-card">
         <form action="{{ route('user.update', $user->id) }}" method="POST">
@@ -76,12 +76,13 @@
 
             <label for="kelas_id">Kelas</label>
             <select name="kelas_id" id="kelas_id" required>
-                @foreach ($kelas as $kelasItem)
-                    <option value="{{ $kelasItem->id }}" {{ $user->kelas_id == $kelasItem->id ? 'selected' : '' }}>
-                        {{ $kelasItem->nama_kelas }}
+                @foreach ($kelas as $k)
+                    <option value="{{ $k->id }}" {{ $k->id == $user->kelas_id ? 'selected' : '' }}>
+                        {{ $k->nama_kelas }}
                     </option>
                 @endforeach
             </select>
+
             <button type="submit" class="btn-submit">Update</button>
         </form>
     </div>

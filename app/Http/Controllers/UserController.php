@@ -5,18 +5,20 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Kelas;
 use App\Models\UserModel;
+
 class UserController extends Controller
 {
-
     public $userModel;
     public $kelasModel;
 
-    public function __construct(){
+    public function __construct()
+    {
         $this->userModel = new UserModel();
         $this->kelasModel = new Kelas();
     }
 
-    public function index(){
+    public function index()
+    {
         $data = [
             'title' => 'List User',
             'users' => $this->userModel->getUser()
@@ -24,53 +26,83 @@ class UserController extends Controller
 
         return view('list_user', $data);
     }
-    public function create(){
-        $kelasModel = new Kelas();
-        $Kelas = $kelasModel->getKelas();
+
+    public function create()
+    {
+        $kelas = $this->kelasModel->getKelas();
+
         $data = [
             'title' => 'Create User',
-            'kelas' => $Kelas
+            'kelas' => $kelas
         ];
 
         return view('create_user', $data);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'nim' => 'required|string|max:50',
+            'kelas_id' => 'required|integer',
+        ]);
+
         $this->userModel->create([
             'nama' => $request->input('nama'),
             'nim' => $request->input('nim'),
             'kelas_id' => $request->input('kelas_id'),
         ]);
-          
 
-        return redirect()->to('/user');
+        return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan!');
     }
 
     public function edit($id)
     {
-        $user = User::findOrFail($id);
-        $kelas = Kelas::all();
-        return view('edit_user', compact('user', 'kelas'));
+        $user = $this->userModel->find($id);
+        $kelas = $this->kelasModel->getKelas();
+
+        if (!$user) {
+            return redirect()->route('user.index')->with('error', 'User tidak ditemukan!');
+        }
+
+        return view('edit_user', [
+            'title' => 'Edit User',
+            'user' => $user,
+            'kelas' => $kelas,
+        ]);
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'nim' => 'required|string|max:20',
+            'nim' => 'required|string|max:50',
             'kelas_id' => 'required|integer',
-            'bio' => 'nullable|string|max:500',
         ]);
 
-        $user = User::findOrFail($id);
-        $user->update($request->all());
+        $user = $this->userModel->find($id);
+
+        if (!$user) {
+            return redirect()->route('user.index')->with('error', 'User tidak ditemukan!');
+        }
+
+        $user->update([
+            'nama' => $request->input('nama'),
+            'nim' => $request->input('nim'),
+            'kelas_id' => $request->input('kelas_id'),
+        ]);
 
         return redirect()->route('user.index')->with('success', 'Data user berhasil diperbarui!');
     }
 
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userModel->find($id);
+
+        if (!$user) {
+            return redirect()->route('user.index')->with('error', 'User tidak ditemukan!');
+        }
+
         $user->delete();
         return redirect()->route('user.index')->with('success', 'User berhasil dihapus!');
     }
